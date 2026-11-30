@@ -101,7 +101,7 @@ public sealed class UnblockIpRequest
 /// <summary>Length-prefixed (4 bytes, little endian) UTF-8 JSON frames.</summary>
 public static class PipeFraming
 {
-    public const string PipeName = "AkoSmtpRelay.Admin";
+    public const string PipeName = "YellowSpringSmtpRelay.Admin";
     private const int MaxFrameSize = 16 * 1024 * 1024;
 
     public static async Task WriteAsync<T>(Stream stream, T value, CancellationToken cancellationToken)

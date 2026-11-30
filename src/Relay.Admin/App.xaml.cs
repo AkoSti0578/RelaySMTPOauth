@@ -20,7 +20,7 @@ public partial class App : Application
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        MessageBox.Show($"Er is een onverwachte fout opgetreden:\n\n{e.Exception.Message}", "AKO SMTP Relay",
+        MessageBox.Show($"Er is een onverwachte fout opgetreden:\n\n{e.Exception.Message}", "Yellow Spring SMTP Relay",
             MessageBoxButton.OK, MessageBoxImage.Error);
         e.Handled = true;
     }

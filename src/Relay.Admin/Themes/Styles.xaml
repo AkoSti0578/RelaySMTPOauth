@@ -2,15 +2,21 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:infra="clr-namespace:Relay.Admin.Infrastructure">
 
-    <Color x:Key="PrimaryColor">#005A9E</Color>
+    <!-- Yellow Spring huisstijl: paars dominant, geel als accent. -->
+    <Color x:Key="PrimaryColor">#6F2C91</Color>
+    <Color x:Key="AccentColor">#F3E04F</Color>
     <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource PrimaryColor}" />
-    <SolidColorBrush x:Key="PrimaryDarkBrush" Color="#004578" />
-    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#F3F4F6" />
-    <SolidColorBrush x:Key="CardBorderBrush" Color="#DDE1E6" />
-    <SolidColorBrush x:Key="MutedBrush" Color="#5F6B7A" />
+    <SolidColorBrush x:Key="PrimaryDarkBrush" Color="#2B1A36" />
+    <SolidColorBrush x:Key="PrimaryMidBrush" Color="#8A4FAB" />
+    <SolidColorBrush x:Key="PrimarySoftBrush" Color="#E6D8EF" />
+    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="TextBrush" Color="#2B1A36" />
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#F3EDF7" />
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#E6D8EF" />
+    <SolidColorBrush x:Key="MutedBrush" Color="#6B6B6B" />
     <SolidColorBrush x:Key="ErrorBrush" Color="#B3261E" />
-    <SolidColorBrush x:Key="WarningBrush" Color="#8A5A00" />
-    <SolidColorBrush x:Key="WarningBackgroundBrush" Color="#FFF4CE" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#2B1A36" />
+    <SolidColorBrush x:Key="WarningBackgroundBrush" Color="#F3E04F" />
     <SolidColorBrush x:Key="SuccessBrush" Color="#107C10" />
 
     <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
@@ -24,6 +30,7 @@
     <Style TargetType="Window">
         <Setter Property="FontFamily" Value="Segoe UI" />
         <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
     </Style>
 
     <Style x:Key="Card" TargetType="Border">
@@ -38,6 +45,7 @@
     <Style x:Key="SectionTitle" TargetType="TextBlock">
         <Setter Property="FontSize" Value="15" />
         <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}" />
         <Setter Property="Margin" Value="0,0,0,8" />
     </Style>
 
@@ -54,7 +62,7 @@
     </Style>
 
     <Style x:Key="WarningText" TargetType="TextBlock" BasedOn="{StaticResource Hint}">
-        <Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
+        <Setter Property="Foreground" Value="#8A5A00" />
     </Style>
 
     <Style x:Key="ErrorText" TargetType="TextBlock" BasedOn="{StaticResource Hint}">
@@ -94,21 +102,34 @@
         <Setter Property="MinHeight" Value="28" />
     </Style>
 
+    <!-- Most important action on a screen: Yellow Spring yellow with dark text (never white on yellow). -->
     <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="{StaticResource PrimaryBrush}" />
-        <Setter Property="Foreground" Value="White" />
-        <Setter Property="BorderBrush" Value="{StaticResource PrimaryDarkBrush}" />
+        <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
+    <!-- Secondary actions in the purple header. -->
     <Style x:Key="HeaderButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="White" />
-        <Setter Property="Foreground" Value="{StaticResource PrimaryDarkBrush}" />
-        <Setter Property="BorderBrush" Value="White" />
+        <Setter Property="Background" Value="{StaticResource PrimarySoftBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource PrimarySoftBrush}" />
+    </Style>
+
+    <Style x:Key="HeaderPrimaryButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
     </Style>
 
     <Style TargetType="ListBox">
         <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
+        <Style.Resources>
+            <!-- Selection in Yellow Spring soft purple instead of Windows blue. -->
+            <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#E6D8EF" />
+            <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#2B1A36" />
+            <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#F3EDF7" />
+            <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="#2B1A36" />
+        </Style.Resources>
     </Style>
 
     <Style TargetType="ListBoxItem">
@@ -118,6 +139,22 @@
     <Style TargetType="TabItem">
         <Setter Property="Padding" Value="14,6" />
         <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+        <Style.Triggers>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style TargetType="DataGridColumnHeader">
+        <Setter Property="Background" Value="{StaticResource WindowBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Padding" Value="6,4" />
+        <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,1,1" />
     </Style>
 
     <Style TargetType="DataGrid">
@@ -126,10 +163,10 @@
         <Setter Property="CanUserAddRows" Value="False" />
         <Setter Property="HeadersVisibility" Value="Column" />
         <Setter Property="GridLinesVisibility" Value="Horizontal" />
-        <Setter Property="HorizontalGridLinesBrush" Value="#EEF0F3" />
+        <Setter Property="HorizontalGridLinesBrush" Value="#F3EDF7" />
         <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
         <Setter Property="Background" Value="White" />
         <Setter Property="RowHeight" Value="24" />
-        <Setter Property="AlternatingRowBackground" Value="#FAFBFC" />
+        <Setter Property="AlternatingRowBackground" Value="#FBF8FC" />
     </Style>
 </ResourceDictionary>

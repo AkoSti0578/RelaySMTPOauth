@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  AKO SMTP Relay - Windows Installer package (WiX Toolset v5).
+  Yellow Spring SMTP Relay - Windows Installer package (WiX Toolset v5).
 
-  Public properties (msiexec /i AkoSmtpRelay-x.y.z.msi PROPERTY=value):
+  Public properties (msiexec /i YellowSpringSmtpRelay-x.y.z.msi PROPERTY=value):
     SERVICEACCOUNT  Account for the Windows service. Default: NT AUTHORITY\LocalService.
                     For a gMSA use DOMAIN\name$ (no password). Remembered for upgrades.
     FIREWALLSCOPE   Remote addresses for the inbound firewall rule on first installation,
@@ -11,17 +11,17 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
 
-  <Package Name="AKO SMTP Relay"
-           Manufacturer="AKO"
+  <Package Name="Yellow Spring SMTP Relay"
+           Manufacturer="Yellow Spring"
            Version="$(var.ProductVersion)"
            UpgradeCode="E9BD70AE-9453-4972-9BC6-E8DBAEBBA1BD"
            Scope="perMachine"
            Compressed="yes">
 
-    <SummaryInformation Description="AKO SMTP Relay - SMTP-relay naar Exchange Online (OAuth2)" />
+    <SummaryInformation Description="Yellow Spring SMTP Relay - SMTP-relay naar Exchange Online (OAuth2)" />
 
     <!-- Fixed UpgradeCode + MajorUpgrade: every new version replaces the old one; configuration, queue and logs
-         in %ProgramData%\AKO SMTP Relay are never removed. -->
+         in %ProgramData%\Yellow Spring SMTP Relay are never removed. -->
     <MajorUpgrade Schedule="afterInstallInitialize"
                   DowngradeErrorMessage="Er is al een nieuwere versie van [ProductName] geïnstalleerd." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
@@ -33,7 +33,7 @@
     <!-- Remember the service account across upgrades/repairs: when SERVICEACCOUNT is not given on the command line
          (still the default), the account stored by the previous installation is used. -->
     <Property Id="SAVEDSERVICEACCOUNT">
-      <RegistrySearch Id="SavedServiceAccount" Root="HKLM" Key="Software\AKO\AKO SMTP Relay" Name="ServiceAccount" Type="raw" />
+      <RegistrySearch Id="SavedServiceAccount" Root="HKLM" Key="Software\Yellow Spring\Yellow Spring SMTP Relay" Name="ServiceAccount" Type="raw" />
     </Property>
     <Property Id="SERVICEACCOUNT" Value="NT AUTHORITY\LocalService" Secure="yes" />
     <SetProperty Id="SERVICEACCOUNT" Value="[SAVEDSERVICEACCOUNT]" Before="CostFinalize" Sequence="both"
@@ -41,7 +41,7 @@
 
     <Property Id="FIREWALLSCOPE" Value="LocalSubnet" Secure="yes" />
 
-    <Feature Id="Main" Title="AKO SMTP Relay" Level="1" AllowAbsent="no">
+    <Feature Id="Main" Title="Yellow Spring SMTP Relay" Level="1" AllowAbsent="no">
       <ComponentGroupRef Id="ServiceComponents" />
       <ComponentGroupRef Id="ServiceFiles" />
       <ComponentGroupRef Id="AdminFiles" />
@@ -66,50 +66,50 @@
 
   <Fragment>
     <StandardDirectory Id="ProgramFiles64Folder">
-      <Directory Id="INSTALLFOLDER" Name="AKO SMTP Relay">
+      <Directory Id="INSTALLFOLDER" Name="Yellow Spring SMTP Relay">
         <Directory Id="SERVICEFOLDER" Name="Service" />
         <Directory Id="ADMINFOLDER" Name="Beheer" />
       </Directory>
     </StandardDirectory>
 
     <StandardDirectory Id="CommonAppDataFolder">
-      <Directory Id="DATAFOLDER" Name="AKO SMTP Relay" />
+      <Directory Id="DATAFOLDER" Name="Yellow Spring SMTP Relay" />
     </StandardDirectory>
 
     <StandardDirectory Id="ProgramMenuFolder">
-      <Directory Id="ProgramMenuDir" Name="AKO SMTP Relay" />
+      <Directory Id="ProgramMenuDir" Name="Yellow Spring SMTP Relay" />
     </StandardDirectory>
   </Fragment>
 
   <Fragment>
     <ComponentGroup Id="ServiceComponents" Directory="SERVICEFOLDER">
       <Component Id="ServiceExecutable">
-        <File Id="ServiceExeFile" Source="$(var.ServicePublishDir)\AkoSmtpRelay.Service.exe" KeyPath="yes" />
+        <File Id="ServiceExeFile" Source="$(var.ServicePublishDir)\YellowSpringSmtpRelay.Service.exe" KeyPath="yes" />
         <ServiceInstall Id="RelayService"
-                        Name="AkoSmtpRelay"
-                        DisplayName="AKO SMTP Relay"
+                        Name="YellowSpringSmtpRelay"
+                        DisplayName="Yellow Spring SMTP Relay"
                         Description="SMTP-relay: neemt mail aan van applicaties en printers en verstuurt deze via OAuth2 naar Exchange Online."
                         Type="ownProcess"
                         Start="auto"
                         ErrorControl="normal"
                         Account="[SERVICEACCOUNT]"
                         Vital="yes">
-          <!-- Unrestricted service SID: gives the process the "NT SERVICE\AkoSmtpRelay" identity used in the ACLs below. -->
+          <!-- Unrestricted service SID: gives the process the "NT SERVICE\YellowSpringSmtpRelay" identity used in the ACLs below. -->
           <ServiceConfig DelayedAutoStart="yes" ServiceSid="unrestricted" OnInstall="yes" OnReinstall="yes" />
           <util:ServiceConfig FirstFailureActionType="restart" SecondFailureActionType="restart" ThirdFailureActionType="restart"
                               RestartServiceDelayInSeconds="60" ResetPeriodInDays="1" />
         </ServiceInstall>
-        <ServiceControl Id="RelayServiceControl" Name="AkoSmtpRelay" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
+        <ServiceControl Id="RelayServiceControl" Name="YellowSpringSmtpRelay" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
       </Component>
 
       <Component Id="ServiceAccountRegistry">
-        <RegistryValue Root="HKLM" Key="Software\AKO\AKO SMTP Relay" Name="ServiceAccount" Type="string" Value="[SERVICEACCOUNT]" KeyPath="yes" />
+        <RegistryValue Root="HKLM" Key="Software\Yellow Spring\Yellow Spring SMTP Relay" Name="ServiceAccount" Type="string" Value="[SERVICEACCOUNT]" KeyPath="yes" />
       </Component>
     </ComponentGroup>
 
     <ComponentGroup Id="ServiceFiles" Directory="SERVICEFOLDER">
       <Files Include="$(var.ServicePublishDir)\**">
-        <Exclude Files="$(var.ServicePublishDir)\AkoSmtpRelay.Service.exe" />
+        <Exclude Files="$(var.ServicePublishDir)\YellowSpringSmtpRelay.Service.exe" />
       </Files>
     </ComponentGroup>
 
@@ -118,32 +118,32 @@
     </ComponentGroup>
 
     <!--
-      %ProgramData%\AKO SMTP Relay: inheritance from ProgramData is blocked (P) so ordinary users cannot read
+      %ProgramData%\Yellow Spring SMTP Relay: inheritance from ProgramData is blocked (P) so ordinary users cannot read
       config.json, the queue or the logs. SYSTEM and Administrators: full control.
-      S-1-5-80-197924416-2331053666-3194936902-3614497469-823354525 = NT SERVICE\AkoSmtpRelay (per-service SID,
+      S-1-5-80-3796751453-405461312-365198210-1539217726-739103534 = NT SERVICE\YellowSpringSmtpRelay (per-service SID,
       deterministic, so it can be used before the service exists): modify.
       Permanent: the data folder is never removed on uninstall or upgrade.
     -->
     <Component Id="DataFolder" Directory="DATAFOLDER" Permanent="yes" Guid="5F0B4C0E-6A1D-4B7E-9E33-3C9B1E2A7D41">
       <CreateFolder>
-        <PermissionEx Sddl="D:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1301bf;;;S-1-5-80-197924416-2331053666-3194936902-3614497469-823354525)" />
+        <PermissionEx Sddl="D:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1301bf;;;S-1-5-80-3796751453-405461312-365198210-1539217726-739103534)" />
       </CreateFolder>
     </Component>
 
     <Component Id="AdminShortcut" Directory="ProgramMenuDir" Guid="0D4B7E2C-3F6A-4C8B-A1E5-7B2D9C4F6A13">
       <Shortcut Id="AdminStartMenuShortcut"
-                Name="AKO SMTP Relay Beheer"
-                Description="Configuratie en status van AKO SMTP Relay"
-                Target="[ADMINFOLDER]AkoSmtpRelay.Admin.exe"
+                Name="Yellow Spring SMTP Relay Beheer"
+                Description="Configuratie en status van Yellow Spring SMTP Relay"
+                Target="[ADMINFOLDER]YellowSpringSmtpRelay.Admin.exe"
                 WorkingDirectory="ADMINFOLDER"
                 Icon="RelayIcon" />
       <RemoveFolder Id="RemoveProgramMenuDir" On="uninstall" />
-      <RegistryValue Root="HKLM" Key="Software\AKO\AKO SMTP Relay" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+      <RegistryValue Root="HKLM" Key="Software\Yellow Spring\Yellow Spring SMTP Relay" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
     </Component>
 
     <!-- Event Log source for warnings/errors written by the service. -->
     <Component Id="EventLogSource" Directory="SERVICEFOLDER" Guid="8A2E6C1F-9B4D-4E7A-B3C5-1D6F8E2A4B97">
-      <util:EventSource Name="AKO SMTP Relay" Log="Application"
+      <util:EventSource Name="Yellow Spring SMTP Relay" Log="Application"
                         EventMessageFile="[WindowsFolder]Microsoft.NET\Framework64\v4.0.30319\EventLogMessages.dll"
                         KeyPath="yes" />
     </Component>

@@ -7,7 +7,7 @@ namespace Relay.Core.Outbound;
 /// <summary>Builds a simple Dutch non-delivery report for the original sender.</summary>
 public static class NdrBuilder
 {
-    public const string NdrHeader = "X-AKO-Relay-NDR";
+    public const string NdrHeader = "X-YellowSpring-Relay-NDR";
 
     public static MimeMessage Build(
         QueuedMessage original,
@@ -17,7 +17,7 @@ public static class NdrBuilder
         DateTimeOffset now)
     {
         var message = new MimeMessage();
-        message.From.Add(new MailboxAddress("AKO SMTP Relay", sendingMailbox));
+        message.From.Add(new MailboxAddress("Yellow Spring SMTP Relay", sendingMailbox));
         message.To.Add(MailboxAddress.Parse(original.MailFrom));
         message.Subject = "Onbestelbaar: " + (string.IsNullOrWhiteSpace(originalSubject) ? "(geen onderwerp)" : originalSubject);
         message.Date = now;
@@ -45,7 +45,7 @@ public static class NdrBuilder
         }
 
         body.AppendLine();
-        body.AppendLine("Dit is een automatisch bericht van AKO SMTP Relay. Neem contact op met uw beheerder als dit probleem zich blijft voordoen.");
+        body.AppendLine("Dit is een automatisch bericht van Yellow Spring SMTP Relay. Neem contact op met uw beheerder als dit probleem zich blijft voordoen.");
 
         message.Body = new TextPart("plain") { Text = body.ToString() };
         return message;

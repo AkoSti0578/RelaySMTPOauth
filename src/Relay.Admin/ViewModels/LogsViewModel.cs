@@ -7,7 +7,7 @@ using Relay.Admin.Services;
 
 namespace Relay.Admin.ViewModels;
 
-/// <summary>"Logs" tab: shows the tail of a log file from %ProgramData%\AKO SMTP Relay\logs.</summary>
+/// <summary>"Logs" tab: shows the tail of a log file from %ProgramData%\Yellow Spring SMTP Relay\logs.</summary>
 public sealed partial class LogsViewModel : ObservableObject
 {
     private const int MaxLines = 3000;

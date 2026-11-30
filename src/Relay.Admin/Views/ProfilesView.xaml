@@ -79,7 +79,7 @@
                         <StackPanel Orientation="Horizontal">
                             <Button Content="Lijst vernieuwen" Command="{Binding DataContext.RefreshCertificatesCommand, ElementName=Root}" />
                             <Button Content="Rechten private key toekennen" Command="{Binding DataContext.GrantProfileKeyCommand, ElementName=Root}"
-                                    ToolTip="Geeft de service (NT SERVICE\AkoSmtpRelay) leesrecht op de private key" />
+                                    ToolTip="Geeft de service (NT SERVICE\YellowSpringSmtpRelay) leesrecht op de private key" />
                         </StackPanel>
                     </StackPanel>
 

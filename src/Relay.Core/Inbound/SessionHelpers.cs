@@ -10,7 +10,7 @@ namespace Relay.Core.Inbound;
 
 internal static class SessionHelpers
 {
-    public const string IdentityKey = "AkoRelay:Identity";
+    public const string IdentityKey = "YsRelay:Identity";
 
     public static IPAddress RemoteAddress(ISessionContext context) =>
         context.Properties.TryGetValue(EndpointListener.RemoteEndPointKey, out var value) && value is IPEndPoint endpoint

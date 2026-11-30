@@ -94,7 +94,7 @@ public class OAuthAndAdminTests
         var exo = new FakeExoSmtpServer();
         exo.DataResponses.Enqueue("550 5.7.520 Message blocked");
         await using var host = await RelayTestHost.StartAsync(exo: exo);
-        var pipeName = "akorelay-test-" + Guid.NewGuid().ToString("N")[..8];
+        var pipeName = "ysrelay-test-" + Guid.NewGuid().ToString("N")[..8];
         using var cts = new CancellationTokenSource();
         var server = new AdminPipeServer(new AdminRequestHandler(host.Engine, null), NullLogger<AdminPipeServer>.Instance, pipeName);
         var serverTask = Task.Run(() => server.RunAsync(cts.Token));
@@ -138,7 +138,7 @@ public class OAuthAndAdminTests
     [Fact]
     public async Task Admin_client_reports_unreachable_service()
     {
-        var client = new AdminPipeClient("akorelay-missing-" + Guid.NewGuid().ToString("N")[..8]);
+        var client = new AdminPipeClient("ysrelay-missing-" + Guid.NewGuid().ToString("N")[..8]);
         var response = await client.SendAsync(AdminCommands.Ping, timeout: TimeSpan.FromMilliseconds(300));
         Assert.False(response.Success);
         Assert.NotNull(response.Error);

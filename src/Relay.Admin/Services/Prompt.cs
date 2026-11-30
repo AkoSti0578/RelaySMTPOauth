@@ -5,7 +5,7 @@ namespace Relay.Admin.Services;
 /// <summary>Small helpers around message boxes (Dutch captions).</summary>
 public static class Prompt
 {
-    private const string Caption = "AKO SMTP Relay";
+    private const string Caption = "Yellow Spring SMTP Relay";
 
     public static void Info(string message) =>
         MessageBox.Show(Owner, message, Caption, MessageBoxButton.OK, MessageBoxImage.Information);

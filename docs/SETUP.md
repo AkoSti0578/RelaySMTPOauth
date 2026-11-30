@@ -1,6 +1,6 @@
-# AKO SMTP Relay — Installatie en Exchange Online-configuratie
+# Yellow Spring SMTP Relay — Installatie en Exchange Online-configuratie
 
-Deze handleiding beschrijft per klant de stappen om AKO SMTP Relay in gebruik te nemen:
+Deze handleiding beschrijft per klant de stappen om Yellow Spring SMTP Relay in gebruik te nemen:
 de Entra ID app registration, de Exchange Online-kant, de installatie op de Windows-server en
 twee voorbeeldconfiguraties (printer en applicatie).
 
@@ -14,7 +14,7 @@ twee voorbeeldconfiguraties (printer en applicatie).
 ### 1.1 Registratie aanmaken
 
 1. Ga naar **Microsoft Entra admin center → Identity → Applications → App registrations → New registration**.
-2. Naam: bijvoorbeeld `AKO SMTP Relay - <klantnaam>`.
+2. Naam: bijvoorbeeld `Yellow Spring SMTP Relay - <klantnaam>`.
 3. Supported account types: **Accounts in this organizational directory only**.
 4. Redirect URI: leeg laten.
 5. Noteer na het aanmaken de **Application (client) ID** en de **Directory (tenant) ID**.
@@ -35,19 +35,19 @@ server nooit verlaat. Voer uit in een PowerShell-venster als administrator:
 
 ```powershell
 $cert = New-SelfSignedCertificate `
-    -Subject "CN=AKO SMTP Relay - <klantnaam>" `
+    -Subject "CN=Yellow Spring SMTP Relay - <klantnaam>" `
     -CertStoreLocation "Cert:\LocalMachine\My" `
     -KeyExportPolicy NonExportable `
     -KeySpec Signature -KeyAlgorithm RSA -KeyLength 2048 -HashAlgorithm SHA256 `
     -NotAfter (Get-Date).AddYears(2)
 
-Export-Certificate -Cert $cert -FilePath "$env:USERPROFILE\Desktop\ako-smtp-relay.cer"
+Export-Certificate -Cert $cert -FilePath "$env:USERPROFILE\Desktop\yellowspring-smtp-relay.cer"
 $cert.Thumbprint
 ```
 
-Upload `ako-smtp-relay.cer` bij de app registration via **Certificates & secrets → Certificates → Upload certificate**.
+Upload `yellowspring-smtp-relay.cer` bij de app registration via **Certificates & secrets → Certificates → Upload certificate**.
 Kies hetzelfde certificaat in de beheertool (tabblad **Outbound-profielen**) en klik daarna op
-**Rechten private key toekennen**. De service (`NT SERVICE\AkoSmtpRelay`) krijgt dan leesrecht op de private key.
+**Rechten private key toekennen**. De service (`NT SERVICE\YellowSpringSmtpRelay`) krijgt dan leesrecht op de private key.
 
 > Zet een herinnering voor de vervaldatum. Een verlopen certificaat geeft bij **Test OAuth** de fout `AADSTS700027`.
 
@@ -70,7 +70,7 @@ Connect-ExchangeOnline -Organization <tenant>.onmicrosoft.com
 $appId    = "<Application (client) ID>"
 $objectId = "<Object ID van de Enterprise Application>"
 
-New-ServicePrincipal -AppId $appId -ObjectId $objectId -DisplayName "AKO SMTP Relay"
+New-ServicePrincipal -AppId $appId -ObjectId $objectId -DisplayName "Yellow Spring SMTP Relay"
 
 # Controle; noteer de waarde van Identity (nodig in stap 3)
 Get-ServicePrincipal | Where-Object AppId -eq $appId | Format-List DisplayName, AppId, ObjectId, Identity
@@ -90,7 +90,7 @@ $sp      = "<Identity of ObjectId van de service principal uit stap 2>"
 Add-MailboxPermission -Identity $mailbox -User $sp -AccessRights FullAccess -AutoMapping $false
 
 # Controle
-Get-MailboxPermission -Identity $mailbox | Where-Object User -like "*AKO*"
+Get-MailboxPermission -Identity $mailbox | Where-Object User -like "*Yellow Spring*"
 ```
 
 ### Afzenderbeleid "Behouden"
@@ -140,10 +140,10 @@ de SMTP-login bij `smtp.office365.com:587`. De test verstuurt geen mail.
 
 ```powershell
 # Standaard: service als LocalService, firewallregel voor het lokale subnet
-msiexec /i AkoSmtpRelay-1.0.0.msi /qb
+msiexec /i YellowSpringSmtpRelay-1.0.0.msi /qb
 
 # Met een gMSA en een beperkt firewallbereik
-msiexec /i AkoSmtpRelay-1.0.0.msi /qb SERVICEACCOUNT="KLANT\svc-smtprelay$" FIREWALLSCOPE="192.168.10.0/24,192.168.20.15"
+msiexec /i YellowSpringSmtpRelay-1.0.0.msi /qb SERVICEACCOUNT="KLANT\svc-smtprelay$" FIREWALLSCOPE="192.168.10.0/24,192.168.20.15"
 ```
 
 | Property | Standaard | Betekenis |
@@ -153,13 +153,13 @@ msiexec /i AkoSmtpRelay-1.0.0.msi /qb SERVICEACCOUNT="KLANT\svc-smtprelay$" FIRE
 
 De MSI installeert:
 
-* `C:\Program Files\AKO SMTP Relay\Service` — Windows-service **AKO SMTP Relay** (`AkoSmtpRelay`): automatisch
+* `C:\Program Files\Yellow Spring SMTP Relay\Service` — Windows-service **Yellow Spring SMTP Relay** (`YellowSpringSmtpRelay`): automatisch
   starten (vertraagd) en herstarten na een fout.
-* `C:\Program Files\AKO SMTP Relay\Beheer` — beheertool. In het Startmenu staat de snelkoppeling **AKO SMTP Relay Beheer**.
+* `C:\Program Files\Yellow Spring SMTP Relay\Beheer` — beheertool. In het Startmenu staat de snelkoppeling **Yellow Spring SMTP Relay Beheer**.
   De tool vraagt altijd om beheerdersrechten.
-* `C:\ProgramData\AKO SMTP Relay` — `config.json`, `queue\`, `logs\`, `journal.jsonl`. Alleen SYSTEM, Administrators en
+* `C:\ProgramData\Yellow Spring SMTP Relay` — `config.json`, `queue\`, `logs\`, `journal.jsonl`. Alleen SYSTEM, Administrators en
   de service hebben toegang; gewone gebruikers niet. Deze map blijft bij een upgrade of verwijdering staan.
-* Event Log-bron **AKO SMTP Relay** (logboek *Application*) voor waarschuwingen en fouten.
+* Event Log-bron **Yellow Spring SMTP Relay** (logboek *Application*) voor waarschuwingen en fouten.
 
 > **gMSA:** het account moet op de server mogen inloggen als service (*Log on as a service*) en de gMSA moet op de
 > server geïnstalleerd zijn (`Install-ADServiceAccount`, `Test-ADServiceAccount`). Kan de service niet starten, dan
@@ -167,7 +167,7 @@ De MSI installeert:
 
 ### 5.2 Firewallregels
 
-De MSI maakt de inkomende regel **AKO SMTP Relay** aan (TCP) voor de poorten van de **actieve listeners** in de
+De MSI maakt de inkomende regel **Yellow Spring SMTP Relay** aan (TCP) voor de poorten van de **actieve listeners** in de
 configuratie. Het bronbereik is `FIREWALLSCOPE`. Bij een eerste installatie is dat alleen poort 25, omdat
 listener 587 pas na het kiezen van een certificaat wordt ingeschakeld.
 
@@ -179,8 +179,8 @@ van de software wordt de regel verwijderd.
 Controle:
 
 ```powershell
-Get-NetFirewallRule -DisplayName "AKO SMTP Relay" | Get-NetFirewallPortFilter
-Get-NetFirewallRule -DisplayName "AKO SMTP Relay" | Get-NetFirewallAddressFilter
+Get-NetFirewallRule -DisplayName "Yellow Spring SMTP Relay" | Get-NetFirewallPortFilter
+Get-NetFirewallRule -DisplayName "Yellow Spring SMTP Relay" | Get-NetFirewallAddressFilter
 ```
 
 Uitgaand moet de server `login.microsoftonline.com:443` en `smtp.office365.com:587` kunnen bereiken.

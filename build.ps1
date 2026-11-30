@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Bouwt AKO SMTP Relay: solution, tests en MSI. De MSI komt in .\out.
+    Bouwt Yellow Spring SMTP Relay: solution, tests en MSI. De MSI komt in .\out.
 
 .EXAMPLE
     .\build.ps1
@@ -39,9 +39,9 @@ if (-not $IsWindows -and $PSVersionTable.PSEdition -eq "Core") {
 
 Push-Location $root
 try {
-    Invoke-Step "Restore" { dotnet restore AkoSmtpRelay.sln }
+    Invoke-Step "Restore" { dotnet restore YellowSpringSmtpRelay.sln }
     Invoke-Step "Build ($Configuration, versie $Version)" {
-        dotnet build AkoSmtpRelay.sln -c $Configuration --no-restore -p:Version=$Version
+        dotnet build YellowSpringSmtpRelay.sln -c $Configuration --no-restore -p:Version=$Version
     }
 
     if (-not $SkipTests) {
@@ -53,7 +53,7 @@ try {
     }
 
     New-Item -ItemType Directory -Force -Path $out | Out-Null
-    $msi = Get-ChildItem -Path (Join-Path $root "installer\Relay.Installer\bin") -Recurse -Filter "AkoSmtpRelay-$Version.msi" |
+    $msi = Get-ChildItem -Path (Join-Path $root "installer\Relay.Installer\bin") -Recurse -Filter "YellowSpringSmtpRelay-$Version.msi" |
         Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if (-not $msi) {
         throw "MSI niet gevonden na de build."

@@ -91,7 +91,7 @@ public sealed class RelayEngine : IAsyncDisposable
         _workerTask = Task.Run(() => Worker.RunAsync(_cts.Token), CancellationToken.None);
         _housekeepingTask = Task.Run(() => HousekeepingAsync(_cts.Token), CancellationToken.None);
         await Listeners.StartAsync(cancellationToken).ConfigureAwait(false);
-        _logger.LogInformation("AKO SMTP Relay gestart");
+        _logger.LogInformation("Yellow Spring SMTP Relay gestart");
     }
 
     public async Task StopAsync()
@@ -105,7 +105,7 @@ public sealed class RelayEngine : IAsyncDisposable
             _cts = null;
         }
 
-        _logger.LogInformation("AKO SMTP Relay gestopt");
+        _logger.LogInformation("Yellow Spring SMTP Relay gestopt");
     }
 
     public async ValueTask DisposeAsync()

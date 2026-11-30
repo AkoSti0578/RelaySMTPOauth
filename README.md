@@ -1,4 +1,4 @@
-# AKO SMTP Relay
+# Yellow Spring SMTP Relay
 
 Lichtgewicht SMTP-relay voor Windows Server. Applicaties en multifunctionals versturen mail zoals ze gewend zijn:
 met SMTP AUTH (Basic Auth: AUTH LOGIN/PLAIN) of anoniem vanaf een toegestaan IP-adres. De relay stuurt de mail
@@ -14,7 +14,7 @@ voor SMTP AUTH uitschakelt.
 ```
  Printers / apps                       Windows-server (klantnetwerk)                               Microsoft 365
 ┌──────────────┐ SMTP :25 (IP-allowlist)┌──────────────────────────────────────────────────────┐
-│ MFP / printer├────────────────────────►│ AkoSmtpRelay.Service (Windows-service)              │
+│ MFP / printer├────────────────────────►│ YellowSpringSmtpRelay.Service (Windows-service)      │
 └──────────────┘                         │                                                      │
 ┌──────────────┐ SMTP :587 STARTTLS      │  Inbound (SmtpServer)        Queue (ProgramData)     │  SMTP 587 STARTTLS
 │ Applicatie   ├────────────────────────►│  • listeners / TLS     ──►   pending\ id.eml+json    │  AUTH XOAUTH2
@@ -28,9 +28,9 @@ voor SMTP AUTH uitschakelt.
                                          │  Named pipe (alleen Administrators)                  │
                                          └──────────────────────────▲───────────────────────────┘
                                                                     │ status, queue, Test OAuth, reload
-                                         ┌──────────────────────────┴───────────────┐
-                                         │ AkoSmtpRelay.Admin (WPF, als beheerder)  │── leest/schrijft config.json
-                                         └──────────────────────────────────────────┘
+                                         ┌──────────────────────────┴───────────────────────┐
+                                         │ YellowSpringSmtpRelay.Admin (WPF, als beheerder) │── leest/schrijft config.json
+                                         └──────────────────────────────────────────────────┘
 ```
 
 ### Berichtstroom
@@ -43,7 +43,7 @@ voor SMTP AUTH uitschakelt.
    het relay-account of de meest specifieke IP-regel. Geen van beide: `530 5.7.0 Authentication required`. Een te groot
    bericht (SIZE) geeft `552 5.3.4`. Een niet-toegestane afzender geeft `550 5.7.1`.
 4. **DATA.** De From-header moet ook binnen de toegestane afzenders vallen (`550 5.7.1`). Het bericht wordt als `.eml` +
-   `.json` naar `%ProgramData%\AKO SMTP Relay\queue\pending` geschreven (write-through + flush, daarna een atomaire rename).
+   `.json` naar `%ProgramData%\Yellow Spring SMTP Relay\queue\pending` geschreven (write-through + flush, daarna een atomaire rename).
    Pas dan volgt `250 2.0.0 Ok: queued as <id>`. Lukt opslaan niet, dan volgt `451 4.3.0` en probeert de client het later opnieuw.
 5. **Aflevering.** Per profiel wordt het afzenderbeleid toegepast:
    * **Herschrijven**: From wordt `"Originele naam" <verzendmailbox>`, Reply-To het originele adres en MAIL FROM de verzendmailbox.
@@ -67,12 +67,12 @@ en halverwege verplaatste berichten hersteld.
 
 | Onderwerp | Implementatie |
 |---|---|
-| Configuratie | `%ProgramData%\AKO SMTP Relay\config.json` (atomair opgeslagen). De service herlaadt bij een wijziging (bestandsbewaking + reload via de pipe). Listeners herstarten alleen als hun eigen instellingen wijzigen; accounts, IP-regels en profielen gelden direct. |
+| Configuratie | `%ProgramData%\Yellow Spring SMTP Relay\config.json` (atomair opgeslagen). De service herlaadt bij een wijziging (bestandsbewaking + reload via de pipe). Listeners herstarten alleen als hun eigen instellingen wijzigen; accounts, IP-regels en profielen gelden direct. |
 | Geheimen | Client secrets en PFX-wachtwoorden versleuteld met DPAPI (LocalMachine + entropy). Wachtwoorden van relay-accounts alleen als PBKDF2-hash. Nooit in logs of export. |
-| Toegang | De ProgramData-map heeft geen overerving; alleen SYSTEM, Administrators en `NT SERVICE\AkoSmtpRelay` hebben toegang. De named pipe is alleen voor Administrators/SYSTEM/de service, netwerktoegang is geweigerd. De beheertool vereist beheerdersrechten. |
-| Service-account | `LocalService` (standaard) of een gMSA. Bestands-ACL's en private-key-rechten gaan via de service-SID `NT SERVICE\AkoSmtpRelay`, dus onafhankelijk van het account. |
+| Toegang | De ProgramData-map heeft geen overerving; alleen SYSTEM, Administrators en `NT SERVICE\YellowSpringSmtpRelay` hebben toegang. De named pipe is alleen voor Administrators/SYSTEM/de service, netwerktoegang is geweigerd. De beheertool vereist beheerdersrechten. |
+| Service-account | `LocalService` (standaard) of een gMSA. Bestands-ACL's en private-key-rechten gaan via de service-SID `NT SERVICE\YellowSpringSmtpRelay`, dus onafhankelijk van het account. |
 | Export/import | **Exporteren** schrijft de configuratie zonder geheimen, voor uitrol bij een volgende klant. **Importeren** behoudt geheimen van items met hetzelfde ID. |
-| Logging | Serilog: `logs\relay-JJJJMMDD.log` (algemeen) en `logs\messages-JJJJMMDD.log` (één regel per bericht: tijd, bron-IP, account/regel, MAIL FROM, RCPT TO, grootte, profiel, resultaat, responscode, zonder inhoud). Waarschuwingen en fouten ook in de Event Log (bron *AKO SMTP Relay*). Retentie standaard 30 dagen. |
+| Logging | Serilog: `logs\relay-JJJJMMDD.log` (algemeen) en `logs\messages-JJJJMMDD.log` (één regel per bericht: tijd, bron-IP, account/regel, MAIL FROM, RCPT TO, grootte, profiel, resultaat, responscode, zonder inhoud). Waarschuwingen en fouten ook in de Event Log (bron *Yellow Spring SMTP Relay*). Retentie standaard 30 dagen. |
 
 ## Solution-structuur
 
@@ -89,19 +89,19 @@ en halverwege verplaatste berichten hersteld.
 Vereisten: .NET 8 SDK. Voor de MSI is Windows nodig (WiX Toolset v5 komt via NuGet mee).
 
 ```powershell
-.\build.ps1 -Version 1.0.0            # restore, build, tests, MSI → .\out\AkoSmtpRelay-1.0.0.msi
+.\build.ps1 -Version 1.0.0            # restore, build, tests, MSI → .\out\YellowSpringSmtpRelay-1.0.0.msi
 ```
 
 Losse stappen:
 
 ```powershell
-dotnet build AkoSmtpRelay.sln
+dotnet build YellowSpringSmtpRelay.sln
 dotnet test tests\Relay.Tests
 dotnet build installer\Relay.Installer -c Release -p:ProductVersion=1.0.0
 ```
 
-De service kan voor ontwikkeling ook als console-app draaien. Met de omgevingsvariabele `AKO_SMTP_RELAY_ROOT`
-gebruikt hij een andere datamap dan `%ProgramData%\AKO SMTP Relay`.
+De service kan voor ontwikkeling ook als console-app draaien. Met de omgevingsvariabele `YS_SMTP_RELAY_ROOT`
+gebruikt hij een andere datamap dan `%ProgramData%\Yellow Spring SMTP Relay`.
 
 ## Troubleshooting
 
@@ -146,7 +146,7 @@ Gebruik eerst **Test OAuth** (tabblad Outbound-profielen). Die test meldt bij we
 
 ### Overige controles
 
-* **De service start niet:** bekijk de Event Log (*Application*, bron *AKO SMTP Relay*) en `logs\relay-*.log`.
+* **De service start niet:** bekijk de Event Log (*Application*, bron *Yellow Spring SMTP Relay*) en `logs\relay-*.log`.
   Een bezette poort (bijvoorbeeld IIS SMTP of een andere relay op poort 25) staat als fout bij de listener op het tabblad Status.
 * **Berichten blijven in de wachtrij:** tabblad Queue toont per bericht de laatste fout en de volgende poging.
   Met **Opnieuw proberen** gaat een bericht direct terug in de wachtrij.

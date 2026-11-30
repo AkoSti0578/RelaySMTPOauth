@@ -5,7 +5,7 @@ using Relay.Core.Configuration;
 namespace Relay.Core.Platform;
 
 /// <summary>
-/// Manages the inbound Windows Firewall rule "AKO SMTP Relay" with netsh. The rule allows TCP to the ports
+/// Manages the inbound Windows Firewall rule "Yellow Spring SMTP Relay" with netsh. The rule allows TCP to the ports
 /// of all enabled listeners, restricted to <see cref="FirewallSettings.RemoteScope"/>.
 /// Used by the MSI (custom action via the service executable) and by the admin tool on save.
 /// </summary>
@@ -57,7 +57,7 @@ public static partial class FirewallRule
         var (exitCode, output) = await RunNetshAsync("advfirewall", "firewall", "add", "rule",
             $"name={ProductInfo.FirewallRuleName}", "dir=in", "action=allow", "protocol=TCP",
             $"localport={string.Join(',', ports)}", $"remoteip={scope}", "profile=any",
-            "description=Inkomende SMTP voor AKO SMTP Relay");
+            "description=Inkomende SMTP voor Yellow Spring SMTP Relay");
 
         return exitCode == 0
             ? $"Firewallregel bijgewerkt: TCP {string.Join(", ", ports)} vanaf {scope}."

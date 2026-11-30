@@ -3,9 +3,9 @@
   <PropertyGroup>
     <TargetFramework>net8.0-windows</TargetFramework>
     <RootNamespace>Relay.Service</RootNamespace>
-    <AssemblyName>AkoSmtpRelay.Service</AssemblyName>
+    <AssemblyName>YellowSpringSmtpRelay.Service</AssemblyName>
     <OutputType>Exe</OutputType>
-    <UserSecretsId>ako-smtp-relay-service</UserSecretsId>
+    <UserSecretsId>yellowspring-smtp-relay-service</UserSecretsId>
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and '$(OS)' == 'Windows_NT'">win-x64</RuntimeIdentifier>
     <InvariantGlobalization>false</InvariantGlobalization>
     <ServerGarbageCollection>false</ServerGarbageCollection>

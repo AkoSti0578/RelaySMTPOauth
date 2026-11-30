@@ -27,7 +27,7 @@
             <TextBlock Grid.Row="2" Text="Ontvanger" Style="{StaticResource FormLabel}" />
             <TextBox x:Name="ToBox" Grid.Row="2" Grid.Column="1" />
             <TextBlock Grid.Row="3" Text="Onderwerp" Style="{StaticResource FormLabel}" />
-            <TextBox x:Name="SubjectBox" Grid.Row="3" Grid.Column="1" Text="Testbericht AKO SMTP Relay" />
+            <TextBox x:Name="SubjectBox" Grid.Row="3" Grid.Column="1" Text="Testbericht Yellow Spring SMTP Relay" />
             <TextBlock Grid.Row="4" Text="Relay-account (optioneel)" Style="{StaticResource FormLabel}" />
             <TextBox x:Name="UserBox" Grid.Row="4" Grid.Column="1" />
             <TextBlock Grid.Row="5" Text="Wachtwoord" Style="{StaticResource FormLabel}" />

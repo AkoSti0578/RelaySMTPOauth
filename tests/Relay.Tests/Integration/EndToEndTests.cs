@@ -240,7 +240,7 @@ public class EndToEndTests
 
         var ndr = exo.Received.Single();
         Assert.Equal(new[] { "scanner@klant.nl" }, ndr.Recipients);
-        Assert.Contains("X-AKO-Relay-NDR: 1", ndr.Data);
+        Assert.Contains("X-YellowSpring-Relay-NDR: 1", ndr.Data);
         Assert.Contains("klant@extern.nl", ndr.Data);
         Assert.Contains("Onbestelbaar", ndr.Data);
     }

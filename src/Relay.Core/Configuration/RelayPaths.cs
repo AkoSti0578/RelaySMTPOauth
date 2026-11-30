@@ -3,10 +3,10 @@ namespace Relay.Core.Configuration;
 /// <summary>File system locations used by the service and the admin tool.</summary>
 public sealed class RelayPaths
 {
-    public const string ProductFolderName = "AKO SMTP Relay";
+    public const string ProductFolderName = "Yellow Spring SMTP Relay";
 
     /// <summary>Environment variable that overrides the data root (development and tests).</summary>
-    public const string RootOverrideVariable = "AKO_SMTP_RELAY_ROOT";
+    public const string RootOverrideVariable = "YS_SMTP_RELAY_ROOT";
 
     public RelayPaths(string root)
     {
@@ -23,7 +23,7 @@ public sealed class RelayPaths
 
     public string JournalFile => Path.Combine(Root, "journal.jsonl");
 
-    /// <summary>%ProgramData%\AKO SMTP Relay, unless overridden by <see cref="RootOverrideVariable"/>.</summary>
+    /// <summary>%ProgramData%\Yellow Spring SMTP Relay, unless overridden by <see cref="RootOverrideVariable"/>.</summary>
     public static RelayPaths Default()
     {
         var overrideRoot = Environment.GetEnvironmentVariable(RootOverrideVariable);

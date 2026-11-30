@@ -17,7 +17,7 @@ public static class SecretProtector
     private const string PlainPrefix = "plain:";
 
     // Additional entropy so that other DPAPI LocalMachine blobs cannot be swapped in by accident.
-    private static readonly byte[] Entropy = Encoding.UTF8.GetBytes("AKO SMTP Relay/v1");
+    private static readonly byte[] Entropy = Encoding.UTF8.GetBytes("Yellow Spring SMTP Relay/v1");
 
     public static string? Protect(string? plaintext)
     {

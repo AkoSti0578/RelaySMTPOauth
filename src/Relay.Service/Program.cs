@@ -52,7 +52,7 @@ try
 }
 catch (Exception ex)
 {
-    Log.Fatal(ex, "AKO SMTP Relay kon niet starten");
+    Log.Fatal(ex, "Yellow Spring SMTP Relay kon niet starten");
     return 1;
 }
 finally

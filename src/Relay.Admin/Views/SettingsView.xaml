@@ -121,7 +121,7 @@
                     <TextBlock Grid.ColumnSpan="2" Text="Windows Firewall" Style="{StaticResource SectionTitle}" />
                     <TextBlock Grid.Row="1" Text="Firewallregel beheren" Style="{StaticResource FormLabel}" />
                     <CheckBox Grid.Row="1" Grid.Column="1" IsChecked="{Binding ManageFirewall}"
-                              Content="Regel 'AKO SMTP Relay' bijwerken bij opslaan (poorten van actieve listeners)" />
+                              Content="Regel 'Yellow Spring SMTP Relay' bijwerken bij opslaan (poorten van actieve listeners)" />
                     <TextBlock Grid.Row="2" Text="Toegestane bronnen" Style="{StaticResource FormLabel}" VerticalAlignment="Top" />
                     <StackPanel Grid.Row="2" Grid.Column="1">
                         <TextBox Text="{Binding FirewallScope, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding ManageFirewall}" />

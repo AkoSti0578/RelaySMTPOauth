@@ -1,7 +1,7 @@
 <Project Sdk="WixToolset.Sdk/5.0.2">
 
   <!--
-    Builds the MSI for AKO SMTP Relay.
+    Builds the MSI for Yellow Spring SMTP Relay.
     Before compiling, the service and the admin tool are published self-contained (win-x64) into obj\publish.
     Usage: dotnet build installer\Relay.Installer -c Release -p:ProductVersion=1.2.3
     Requires Windows (WiX uses the Windows Installer APIs).
@@ -9,7 +9,7 @@
 
   <PropertyGroup>
     <ProductVersion Condition="'$(ProductVersion)' == ''">1.0.0</ProductVersion>
-    <OutputName>AkoSmtpRelay-$(ProductVersion)</OutputName>
+    <OutputName>YellowSpringSmtpRelay-$(ProductVersion)</OutputName>
     <OutputType>Package</OutputType>
     <InstallerPlatform>x64</InstallerPlatform>
     <RepoRoot>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..'))</RepoRoot>

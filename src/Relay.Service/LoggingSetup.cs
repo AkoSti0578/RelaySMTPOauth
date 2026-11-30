@@ -9,7 +9,7 @@ using Serilog.Filters;
 namespace Relay.Service;
 
 /// <summary>
-/// Serilog: daily rolling files in %ProgramData%\AKO SMTP Relay\logs (general log + per-message log)
+/// Serilog: daily rolling files in %ProgramData%\Yellow Spring SMTP Relay\logs (general log + per-message log)
 /// and warnings/errors to the Windows Event Log.
 /// </summary>
 internal static class LoggingSetup

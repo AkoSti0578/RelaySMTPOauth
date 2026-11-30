@@ -63,7 +63,7 @@ public partial class TestMailDialog : Window
             message.Subject = SubjectBox.Text;
             message.Body = new TextPart("plain")
             {
-                Text = $"Dit is een testbericht van AKO SMTP Relay op {Environment.MachineName}, verstuurd op {DateTime.Now:dd-MM-yyyy HH:mm:ss} " +
+                Text = $"Dit is een testbericht van Yellow Spring SMTP Relay op {Environment.MachineName}, verstuurd op {DateTime.Now:dd-MM-yyyy HH:mm:ss} " +
                        $"via listener '{choice.Listener.Name}'.",
             };
 

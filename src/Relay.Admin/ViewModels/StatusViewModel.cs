@@ -195,7 +195,7 @@ public sealed partial class StatusViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            Prompt.Error($"Service kon niet worden {verb}: {ex.Message}\n\nZie ook de Windows Event Log (bron 'AKO SMTP Relay') en het logbestand.");
+            Prompt.Error($"Service kon niet worden {verb}: {ex.Message}\n\nZie ook de Windows Event Log (bron 'Yellow Spring SMTP Relay') en het logbestand.");
         }
         finally
         {

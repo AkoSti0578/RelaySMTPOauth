@@ -9,7 +9,7 @@ using Relay.Core.Security;
 namespace Relay.Admin.Services;
 
 /// <summary>
-/// Grants the service (its per-service SID "NT SERVICE\AkoSmtpRelay", independent of LocalService or gMSA)
+/// Grants the service (its per-service SID "NT SERVICE\YellowSpringSmtpRelay", independent of LocalService or gMSA)
 /// read access to the private key of a certificate in LocalMachine\My.
 /// </summary>
 public static class CertificatePermissions

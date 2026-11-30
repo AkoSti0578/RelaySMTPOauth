@@ -261,7 +261,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             Title = "Configuratie exporteren (zonder geheimen)",
             Filter = "JSON-bestand (*.json)|*.json",
-            FileName = $"ako-smtp-relay-{Environment.MachineName.ToLowerInvariant()}.json",
+            FileName = $"yellowspring-smtp-relay-{Environment.MachineName.ToLowerInvariant()}.json",
         };
         if (dialog.ShowDialog() != true)
         {
