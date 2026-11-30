@@ -1,0 +1,22 @@
+<UserControl x:Class="Relay.Admin.Views.LogsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Style="{StaticResource Card}" Margin="0">
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+                <ComboBox Width="260" ItemsSource="{Binding Files}" SelectedItem="{Binding SelectedFile}" Margin="0,4,8,4" />
+                <TextBlock Text="Filter:" VerticalAlignment="Center" Margin="4,0,6,0" />
+                <TextBox Width="220" Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged, Delay=400}" Margin="0,4,8,4" />
+                <Button Content="Vernieuwen" Command="{Binding RefreshFilesCommand}" />
+                <Button Content="Map openen" Command="{Binding OpenFolderCommand}" />
+            </StackPanel>
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource Hint}" Margin="0,4,0,6">
+                <Run Text="{Binding Info, Mode=OneWay}" />
+                <Run Text=" relay-*.log = algemeen log, messages-*.log = één regel per bericht (zonder inhoud)." />
+            </TextBlock>
+            <TextBox x:Name="ContentBox" Text="{Binding Content, Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas" FontSize="12"
+                     VerticalContentAlignment="Top" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                     TextWrapping="NoWrap" TextChanged="OnContentChanged" Margin="0" />
+        </DockPanel>
+    </Border>
+</UserControl>

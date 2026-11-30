@@ -1,0 +1,131 @@
+<UserControl x:Class="Relay.Admin.Views.ListenersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="320" />
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Style="{StaticResource Card}" Margin="0">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Listeners" Style="{StaticResource SectionTitle}" />
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal">
+                    <Button Content="Toevoegen" Command="{Binding AddListenerCommand}" />
+                    <Button Content="Verwijderen" Command="{Binding RemoveListenerCommand}" />
+                </StackPanel>
+                <ListBox ItemsSource="{Binding Listeners}" SelectedItem="{Binding SelectedListener}" DisplayMemberPath="DisplayName" />
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+            <Border Style="{StaticResource Card}" DataContext="{Binding SelectedListener}"
+                    Visibility="{Binding Converter={StaticResource NotEmptyToVisibility}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="*" MaxWidth="560" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.ColumnSpan="2" Text="Listener-instellingen" Style="{StaticResource SectionTitle}" />
+
+                    <TextBlock Grid.Row="1" Text="Naam" Style="{StaticResource FormLabel}" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+
+                    <TextBlock Grid.Row="2" Text="Actief" Style="{StaticResource FormLabel}" />
+                    <CheckBox Grid.Row="2" Grid.Column="1" IsChecked="{Binding Enabled}" Content="Listener inschakelen" />
+
+                    <TextBlock Grid.Row="3" Text="Bind-IP" Style="{StaticResource FormLabel}" />
+                    <StackPanel Grid.Row="3" Grid.Column="1">
+                        <TextBox Text="{Binding BindAddress, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Style="{StaticResource Hint}" Text="0.0.0.0 = alle IPv4-adressen, :: = alle IPv6-adressen, of een specifiek adres van deze server." />
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="4" Text="Poort" Style="{StaticResource FormLabel}" />
+                    <TextBox Grid.Row="4" Grid.Column="1" Width="100" HorizontalAlignment="Left" Text="{Binding Port, UpdateSourceTrigger=PropertyChanged}" />
+
+                    <TextBlock Grid.Row="5" Text="TLS" Style="{StaticResource FormLabel}" />
+                    <ComboBox Grid.Row="5" Grid.Column="1" ItemsSource="{Binding DataContext.TlsModes, ElementName=Root}"
+                              DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding TlsMode}" />
+
+                    <TextBlock Grid.Row="6" Text="Certificaatbron" Style="{StaticResource FormLabel}"
+                               Visibility="{Binding IsTlsEnabled, Converter={StaticResource BoolToVisibility}}" />
+                    <ComboBox Grid.Row="6" Grid.Column="1" ItemsSource="{Binding DataContext.CertificateSources, ElementName=Root}"
+                              DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding CertificateSource}"
+                              Visibility="{Binding IsTlsEnabled, Converter={StaticResource BoolToVisibility}}" />
+
+                    <TextBlock Grid.Row="7" Text="Certificaat" Style="{StaticResource FormLabel}"
+                               Visibility="{Binding IsStoreCertificate, Converter={StaticResource BoolToVisibility}}" />
+                    <StackPanel Grid.Row="7" Grid.Column="1" Visibility="{Binding IsStoreCertificate, Converter={StaticResource BoolToVisibility}}">
+                        <ComboBox ItemsSource="{Binding DataContext.Certificates, ElementName=Root}" DisplayMemberPath="Display"
+                                  SelectedValuePath="Thumbprint" SelectedValue="{Binding CertificateThumbprint}" />
+                        <TextBlock Style="{StaticResource Hint}">
+                            <Run Text="Thumbprint: " /><Run Text="{Binding CertificateThumbprint, Mode=OneWay}" />
+                        </TextBlock>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Lijst vernieuwen" Command="{Binding DataContext.RefreshCertificatesCommand, ElementName=Root}" />
+                            <Button Content="Rechten private key toekennen" Command="{Binding DataContext.GrantListenerKeyCommand, ElementName=Root}"
+                                    ToolTip="Geeft de service (NT SERVICE\AkoSmtpRelay) leesrecht op de private key" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="8" Text="PFX-bestand" Style="{StaticResource FormLabel}"
+                               Visibility="{Binding IsPfxCertificate, Converter={StaticResource BoolToVisibility}}" />
+                    <DockPanel Grid.Row="8" Grid.Column="1" Visibility="{Binding IsPfxCertificate, Converter={StaticResource BoolToVisibility}}">
+                        <Button DockPanel.Dock="Right" Content="Bladeren…" Margin="8,4,0,4"
+                                Command="{Binding DataContext.BrowsePfxCommand, ElementName=Root}" />
+                        <TextBox Text="{Binding PfxPath, UpdateSourceTrigger=PropertyChanged}" />
+                    </DockPanel>
+
+                    <TextBlock Grid.Row="9" Text="PFX-wachtwoord" Style="{StaticResource FormLabel}"
+                               Visibility="{Binding IsPfxCertificate, Converter={StaticResource BoolToVisibility}}" />
+                    <StackPanel Grid.Row="9" Grid.Column="1" Visibility="{Binding IsPfxCertificate, Converter={StaticResource BoolToVisibility}}">
+                        <PasswordBox x:Name="PfxPasswordBox" PasswordChanged="OnPfxPasswordChanged" />
+                        <TextBlock Style="{StaticResource Hint}">
+                            <Run Text="Status: " /><Run Text="{Binding PfxPasswordState, Mode=OneWay}" />
+                            <Run Text=" — leeg laten om het huidige wachtwoord te behouden. Opslag versleuteld met DPAPI." />
+                        </TextBlock>
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="10" Text="Minimale TLS-versie" Style="{StaticResource FormLabel}"
+                               Visibility="{Binding IsTlsEnabled, Converter={StaticResource BoolToVisibility}}" />
+                    <StackPanel Grid.Row="10" Grid.Column="1" Visibility="{Binding IsTlsEnabled, Converter={StaticResource BoolToVisibility}}">
+                        <ComboBox ItemsSource="{Binding DataContext.TlsVersions, ElementName=Root}"
+                                  DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding MinimumTlsVersion}" />
+                        <TextBlock Style="{StaticResource Hint}"
+                                   Text="Oudere printers ondersteunen soms alleen TLS 1.0/1.1. Die versies moeten dan ook in Windows (Schannel) zijn ingeschakeld; zie docs/SETUP.md." />
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="11" Text="AUTH zonder TLS" Style="{StaticResource FormLabel}" />
+                    <StackPanel Grid.Row="11" Grid.Column="1">
+                        <CheckBox IsChecked="{Binding AllowAuthWithoutTls}" Content="AUTH LOGIN/PLAIN toestaan op een onversleutelde verbinding" />
+                        <TextBlock Style="{StaticResource WarningText}"
+                                   Text="Alleen voor apparaten die geen TLS ondersteunen: gebruikersnaam en wachtwoord gaan dan leesbaar over het netwerk."
+                                   Visibility="{Binding AllowAuthWithoutTls, Converter={StaticResource BoolToVisibility}}" />
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="12" Text="Max. gelijktijdige verbindingen" Style="{StaticResource FormLabel}" />
+                    <TextBox Grid.Row="12" Grid.Column="1" Width="100" HorizontalAlignment="Left"
+                             Text="{Binding MaxConnections, UpdateSourceTrigger=PropertyChanged}" />
+                </Grid>
+            </Border>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

@@ -265,7 +265,7 @@ public sealed class ListenerManager : IAsyncDisposable
         }, TaskScheduler.Default);
 
         _logger.LogInformation("Listener {Listener} gestart op {Endpoint} (TLS: {TlsMode}, min. {MinTls}, AUTH zonder TLS: {AuthWithoutTls})",
-            listener.Name, runtime.EndpointText, listener.TlsMode, listener.MinimumTlsVersion, listener.AllowAuthWithoutTls);
+            listener.Name, runtime.EndpointText, listener.TlsMode.ToString(), listener.MinimumTlsVersion.ToString(), listener.AllowAuthWithoutTls);
         return runtime;
     }
 

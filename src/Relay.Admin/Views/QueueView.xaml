@@ -1,0 +1,40 @@
+<UserControl x:Class="Relay.Admin.Views.QueueView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Style="{StaticResource Card}" Margin="0">
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+                <ComboBox Width="180" ItemsSource="{Binding Filters}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                          SelectedValue="{Binding Filter}" Margin="0,4,8,4" />
+                <Button Content="Vernieuwen" Command="{Binding RefreshCommand}" />
+                <Button Content="Opnieuw proberen" Command="{Binding RetryCommand}" CommandParameter="{Binding SelectedItems, ElementName=Grid}"
+                        ToolTip="Geselecteerde berichten direct opnieuw aanbieden (mislukte berichten krijgen een nieuwe retry-periode)" />
+                <Button Content="Verwijderen" Command="{Binding DeleteCommand}" CommandParameter="{Binding SelectedItems, ElementName=Grid}" />
+            </StackPanel>
+            <TextBlock DockPanel.Dock="Top" Text="{Binding Message}" Style="{StaticResource Hint}" Margin="0,4,0,8" />
+            <DataGrid x:Name="Grid" ItemsSource="{Binding Items}" SelectionMode="Extended">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Status" Binding="{Binding State, Converter={StaticResource EnumLabel}}" Width="Auto" />
+                    <DataGridTextColumn Header="Ontvangen" Binding="{Binding ReceivedUtc, Converter={StaticResource LocalTime}}" Width="Auto" />
+                    <DataGridTextColumn Header="Bron-IP" Binding="{Binding SourceIp}" Width="Auto" />
+                    <DataGridTextColumn Header="Account" Binding="{Binding AuthenticatedUser}" Width="Auto" />
+                    <DataGridTextColumn Header="IP-regel" Binding="{Binding IpRuleName}" Width="Auto" />
+                    <DataGridTextColumn Header="MAIL FROM" Binding="{Binding MailFrom}" Width="*" />
+                    <DataGridTextColumn Header="RCPT TO" Binding="{Binding Recipients, Converter={StaticResource Join}}" Width="*" />
+                    <DataGridTextColumn Header="Grootte" Binding="{Binding SizeBytes, Converter={StaticResource Bytes}}" Width="Auto" />
+                    <DataGridTextColumn Header="Pogingen" Binding="{Binding Attempts}" Width="Auto" />
+                    <DataGridTextColumn Header="Volgende poging" Binding="{Binding NextAttemptUtc, Converter={StaticResource LocalTime}}" Width="Auto" />
+                    <DataGridTextColumn Header="Code" Binding="{Binding LastResponseCode}" Width="Auto" />
+                    <DataGridTextColumn Header="Laatste fout" Binding="{Binding LastError}" Width="2*">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="ToolTip" Value="{Binding LastError}" />
+                                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+    </Border>
+</UserControl>

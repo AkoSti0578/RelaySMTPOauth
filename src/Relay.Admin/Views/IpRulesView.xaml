@@ -1,0 +1,75 @@
+<UserControl x:Class="Relay.Admin.Views.IpRulesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="320" />
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Style="{StaticResource Card}" Margin="0">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="IP-allowlist" Style="{StaticResource SectionTitle}" />
+                <TextBlock DockPanel.Dock="Top" Style="{StaticResource Hint}"
+                           Text="Anonieme relay (zonder AUTH) voor deze IP-adressen en subnetten. Bij overlap wint de meest specifieke regel." />
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal">
+                    <Button Content="Toevoegen" Command="{Binding AddIpRuleCommand}" />
+                    <Button Content="Verwijderen" Command="{Binding RemoveIpRuleCommand}" />
+                </StackPanel>
+                <ListBox ItemsSource="{Binding IpRules}" SelectedItem="{Binding SelectedIpRule}" DisplayMemberPath="DisplayName" />
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+            <Border Style="{StaticResource Card}" DataContext="{Binding SelectedIpRule}"
+                    Visibility="{Binding Converter={StaticResource NotEmptyToVisibility}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="*" MaxWidth="560" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.ColumnSpan="2" Text="IP-regel" Style="{StaticResource SectionTitle}" />
+
+                    <TextBlock Grid.Row="1" Text="Naam" Style="{StaticResource FormLabel}" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+
+                    <TextBlock Grid.Row="2" Text="IP-adres of CIDR" Style="{StaticResource FormLabel}" />
+                    <StackPanel Grid.Row="2" Grid.Column="1">
+                        <TextBox Text="{Binding Network, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Style="{StaticResource Hint}" Text="Bijvoorbeeld 192.168.10.25, 192.168.10.0/24 of 2001:db8::/48." />
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="3" Text="Actief" Style="{StaticResource FormLabel}" />
+                    <CheckBox Grid.Row="3" Grid.Column="1" IsChecked="{Binding Enabled}" Content="Regel inschakelen" />
+
+                    <TextBlock Grid.Row="4" Text="Omschrijving" Style="{StaticResource FormLabel}" />
+                    <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" />
+
+                    <TextBlock Grid.Row="5" Text="Toegestane afzenders" Style="{StaticResource FormLabel}" VerticalAlignment="Top" />
+                    <StackPanel Grid.Row="5" Grid.Column="1">
+                        <TextBox Text="{Binding AllowedSendersText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True"
+                                 MinHeight="80" VerticalContentAlignment="Top" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" />
+                        <TextBlock Style="{StaticResource Hint}"
+                                   Text="Eén patroon per regel, bijvoorbeeld *@klant.nl. Leeg = alle afzenders toegestaan (afgeraden voor anonieme relay)." />
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="6" Text="Outbound-profiel" Style="{StaticResource FormLabel}" />
+                    <ComboBox Grid.Row="6" Grid.Column="1" ItemsSource="{Binding DataContext.ProfileChoices, ElementName=Root}"
+                              DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding OutboundProfileId}" />
+                </Grid>
+            </Border>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

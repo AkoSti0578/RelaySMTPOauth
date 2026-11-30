@@ -1,0 +1,142 @@
+<UserControl x:Class="Relay.Admin.Views.StatusView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Service + counters -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}">
+                        <Run Text="Service: " /><Run Text="{Binding ServiceStatusText, Mode=OneWay}" />
+                    </TextBlock>
+                    <WrapPanel>
+                        <Button Content="Starten" Command="{Binding StartServiceCommand}" />
+                        <Button Content="Stoppen" Command="{Binding StopServiceCommand}" />
+                        <Button Content="Herstarten" Command="{Binding RestartServiceCommand}" />
+                        <Button Content="Vernieuwen" Command="{Binding RefreshCommand}" />
+                        <Button Content="Testmail versturen…" Style="{StaticResource PrimaryButton}" Command="{Binding SendTestMailCommand}"
+                                ToolTip="Verstuurt een testbericht via de volledige keten: listener → queue → Exchange Online" />
+                    </WrapPanel>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0">
+                        <Run Text="Versie: " /><Run Text="{Binding Version, Mode=OneWay}" />
+                        <Run Text="   Gestart: " /><Run Text="{Binding StartedText, Mode=OneWay}" />
+                        <Run Text="   " /><Run Text="{Binding LastRefreshText, Mode=OneWay}" />
+                    </TextBlock>
+                    <TextBlock Style="{StaticResource ErrorText}" Text="{Binding ConfigError}"
+                               Visibility="{Binding ConfigError, Converter={StaticResource NotEmptyToVisibility}}" />
+                    <TextBlock Style="{StaticResource ErrorText}" Text="{Binding ConnectionError}"
+                               Visibility="{Binding ConnectionError, Converter={StaticResource NotEmptyToVisibility}}" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource Card}">
+                <UniformGrid Columns="3">
+                    <StackPanel>
+                        <TextBlock Text="In wachtrij" Style="{StaticResource Hint}" />
+                        <TextBlock Text="{Binding PendingCount}" FontSize="28" FontWeight="SemiBold" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="Mislukt" Style="{StaticResource Hint}" />
+                        <TextBlock Text="{Binding FailedCount}" FontSize="28" FontWeight="SemiBold" Foreground="{StaticResource ErrorBrush}" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="Bezig" Style="{StaticResource Hint}" />
+                        <TextBlock Text="{Binding InFlight}" FontSize="28" FontWeight="SemiBold" />
+                    </StackPanel>
+                </UniformGrid>
+            </Border>
+        </Grid>
+
+        <!-- Listeners, profiles, blocked IPs -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Listeners" Style="{StaticResource SectionTitle}" />
+                    <DataGrid ItemsSource="{Binding Listeners}" MaxHeight="150">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Naam" Binding="{Binding Name}" Width="*" />
+                            <DataGridTextColumn Header="Adres" Binding="{Binding Endpoint}" Width="Auto" />
+                            <DataGridTextColumn Header="Status" Binding="{Binding State, Converter={StaticResource EnumLabel}}" Width="Auto" />
+                            <DataGridTextColumn Header="Verbindingen" Binding="{Binding ActiveConnections}" Width="Auto" />
+                            <DataGridTextColumn Header="Fout" Binding="{Binding Error}" Width="2*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock Text="Geblokkeerde IP-adressen (te veel mislukte AUTH-pogingen)" Style="{StaticResource Hint}" Margin="0,8,0,2"
+                               Visibility="{Binding BlockedIps.Count, Converter={StaticResource NotEmptyToVisibility}}" />
+                    <ItemsControl ItemsSource="{Binding BlockedIps}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock VerticalAlignment="Center" Margin="0,0,10,0">
+                                        <Run Text="{Binding Address, Mode=OneWay}" FontWeight="SemiBold" />
+                                        <Run Text=" tot " /><Run Text="{Binding UntilUtc, Mode=OneWay, Converter={StaticResource LocalTime}}" />
+                                    </TextBlock>
+                                    <Button Content="Deblokkeren" MinWidth="0" Padding="8,1"
+                                            Command="{Binding DataContext.UnblockCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Outbound-profielen" Style="{StaticResource SectionTitle}" />
+                    <DataGrid ItemsSource="{Binding Profiles}" MaxHeight="150">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Profiel" Binding="{Binding ProfileName}" Width="*" />
+                            <DataGridTextColumn Header="Laatst gelukt" Binding="{Binding LastSuccessUtc, Converter={StaticResource LocalTime}}" Width="Auto" />
+                            <DataGridTextColumn Header="Laatste fout" Binding="{Binding LastErrorUtc, Converter={StaticResource LocalTime}}" Width="Auto" />
+                            <DataGridTextColumn Header="Melding" Binding="{Binding LastError}" Width="2*" />
+                            <DataGridTextColumn Header="Laatste minuut" Binding="{Binding SentLastMinute}" Width="Auto" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Recent messages -->
+        <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Laatste 100 berichten" Style="{StaticResource SectionTitle}" />
+                <DataGrid ItemsSource="{Binding Recent}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Tijd" Binding="{Binding TimeUtc, Converter={StaticResource LocalTime}}" Width="Auto" />
+                        <DataGridTextColumn Header="Resultaat" Binding="{Binding Status, Converter={StaticResource EnumLabel}}" Width="Auto" />
+                        <DataGridTextColumn Header="Bron-IP" Binding="{Binding SourceIp}" Width="Auto" />
+                        <DataGridTextColumn Header="Account / regel" Binding="{Binding Identity}" Width="Auto" />
+                        <DataGridTextColumn Header="MAIL FROM" Binding="{Binding MailFrom}" Width="*" />
+                        <DataGridTextColumn Header="RCPT TO" Binding="{Binding Recipients, Converter={StaticResource Join}}" Width="*" />
+                        <DataGridTextColumn Header="Grootte" Binding="{Binding SizeBytes, Converter={StaticResource Bytes}}" Width="Auto" />
+                        <DataGridTextColumn Header="Profiel" Binding="{Binding Profile}" Width="Auto" />
+                        <DataGridTextColumn Header="Code" Binding="{Binding ResponseCode}" Width="Auto" />
+                        <DataGridTextColumn Header="Details" Binding="{Binding Detail}" Width="2*">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="ToolTip" Value="{Binding Detail}" />
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

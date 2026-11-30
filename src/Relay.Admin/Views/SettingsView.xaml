@@ -1,0 +1,135 @@
+<UserControl x:Class="Relay.Admin.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel DataContext="{Binding Settings}" MaxWidth="900" HorizontalAlignment="Left">
+
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="260" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.ColumnSpan="2" Text="Algemeen" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Grid.Row="1" Text="Servernaam (SMTP-banner/EHLO)" Style="{StaticResource FormLabel}" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding ServerName, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Grid.Row="2" Text="Standaard outbound-profiel" Style="{StaticResource FormLabel}" />
+                    <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding DataContext.DefaultProfileChoices, ElementName=Root}"
+                              DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding DefaultOutboundProfileId}" />
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="260" />
+                        <ColumnDefinition Width="120" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.ColumnSpan="3" Text="Bescherming (inbound)" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Grid.Row="1" Text="Max. berichtgrootte (MB)" Style="{StaticResource FormLabel}" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding MaxMessageSizeMb, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Grid.Row="1" Grid.Column="2" Style="{StaticResource Hint}" Margin="10,0,0,0" VerticalAlignment="Center" Text="Standaard 35 MB, gelijk aan Exchange Online." />
+                    <TextBlock Grid.Row="2" Text="Mislukte AUTH-pogingen voor blokkade" Style="{StaticResource FormLabel}" />
+                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding AuthFailureLimit, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Grid.Row="3" Text="Binnen periode (minuten)" Style="{StaticResource FormLabel}" />
+                    <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding AuthFailureWindowMinutes, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Grid.Row="4" Text="Blokkadeduur (minuten)" Style="{StaticResource FormLabel}" />
+                    <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding LockoutMinutes, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Grid.Row="5" Text="Time-out bij inactiviteit (seconden)" Style="{StaticResource FormLabel}" />
+                    <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding SessionTimeoutSeconds, UpdateSourceTrigger=PropertyChanged}" />
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="260" />
+                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.ColumnSpan="3" Text="Queue en retry" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Grid.Row="1" Text="Retry-schema (minuten)" Style="{StaticResource FormLabel}" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding RetryScheduleText, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Grid.Row="1" Grid.Column="2" Style="{StaticResource Hint}" Margin="10,0,0,0" VerticalAlignment="Center"
+                               Text="Bijvoorbeeld 1, 5, 15, 60 — de laatste waarde herhaalt zich." />
+                    <TextBlock Grid.Row="2" Text="Maximale retry-duur (uren)" Style="{StaticResource FormLabel}" />
+                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding MaxRetryHours, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Grid.Row="3" Text="Parallelle afleveringen" Style="{StaticResource FormLabel}" />
+                    <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding MaxParallelDeliveries, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Grid.Row="4" Text="Onbestelbaar-melding (NDR)" Style="{StaticResource FormLabel}" />
+                    <CheckBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" IsChecked="{Binding SendNdr}"
+                              Content="NDR naar de oorspronkelijke afzender sturen bij permanente fouten" />
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="260" />
+                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.ColumnSpan="3" Text="Logging" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Grid.Row="1" Text="Bewaartermijn (dagen)" Style="{StaticResource FormLabel}" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding RetentionDays, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Grid.Row="1" Grid.Column="2" Style="{StaticResource Hint}" Margin="10,0,0,0" VerticalAlignment="Center"
+                               Text="Wijziging van de bewaartermijn wordt actief na herstart van de service." />
+                    <TextBlock Grid.Row="2" Text="Logniveau" Style="{StaticResource FormLabel}" />
+                    <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding DataContext.LogLevels, ElementName=Root}"
+                              DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding MinimumLevel}" />
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="260" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.ColumnSpan="2" Text="Windows Firewall" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Grid.Row="1" Text="Firewallregel beheren" Style="{StaticResource FormLabel}" />
+                    <CheckBox Grid.Row="1" Grid.Column="1" IsChecked="{Binding ManageFirewall}"
+                              Content="Regel 'AKO SMTP Relay' bijwerken bij opslaan (poorten van actieve listeners)" />
+                    <TextBlock Grid.Row="2" Text="Toegestane bronnen" Style="{StaticResource FormLabel}" VerticalAlignment="Top" />
+                    <StackPanel Grid.Row="2" Grid.Column="1">
+                        <TextBox Text="{Binding FirewallScope, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding ManageFirewall}" />
+                        <TextBlock Style="{StaticResource Hint}"
+                                   Text="LocalSubnet, of een kommagescheiden lijst met adressen/subnetten, bijvoorbeeld 192.168.10.0/24,10.1.2.3. Leeg = alle adressen." />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
