@@ -1,0 +1,32 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+
+  <!--
+    Builds the MSI for AKO SMTP Relay.
+    Before compiling, the service and the admin tool are published self-contained (win-x64) into obj\publish.
+    Usage: dotnet build installer\Relay.Installer -c Release -p:ProductVersion=1.2.3
+    Requires Windows (WiX uses the Windows Installer APIs).
+  -->
+
+  <PropertyGroup>
+    <ProductVersion Condition="'$(ProductVersion)' == ''">1.0.0</ProductVersion>
+    <OutputName>AkoSmtpRelay-$(ProductVersion)</OutputName>
+    <OutputType>Package</OutputType>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <RepoRoot>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..'))</RepoRoot>
+    <PublishRoot>$(MSBuildProjectDirectory)\obj\publish\</PublishRoot>
+    <DefineConstants>ProductVersion=$(ProductVersion);ServicePublishDir=$(PublishRoot)service;AdminPublishDir=$(PublishRoot)admin;AssetsDir=$(RepoRoot)\assets</DefineConstants>
+    <!-- Treat ICE warnings as information; ICE validation only runs on Windows. -->
+    <SuppressIces>ICE61</SuppressIces>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WixToolset.Util.wixext" Version="5.0.2" />
+  </ItemGroup>
+
+  <Target Name="PublishApplications" BeforeTargets="BeforeBuild" Condition="'$(SkipPublish)' != 'true'">
+    <RemoveDir Directories="$(PublishRoot)" />
+    <Exec Command="dotnet publish &quot;$(RepoRoot)\src\Relay.Service\Relay.Service.csproj&quot; -c $(Configuration) -r win-x64 --self-contained true -p:Version=$(ProductVersion) -p:DebugType=none -o &quot;$(PublishRoot)service&quot;" />
+    <Exec Command="dotnet publish &quot;$(RepoRoot)\src\Relay.Admin\Relay.Admin.csproj&quot; -c $(Configuration) -r win-x64 --self-contained true -p:Version=$(ProductVersion) -p:DebugType=none -o &quot;$(PublishRoot)admin&quot;" />
+  </Target>
+
+</Project>

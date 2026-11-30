@@ -163,7 +163,7 @@ public sealed class RelayTestHost : IAsyncDisposable
         await client.ConnectAsync("127.0.0.1", Port(listenerIndex), security);
         if (user is not null)
         {
-            await client.AuthenticateAsync(user, password);
+            await client.AuthenticateAsync(user, password ?? "");
         }
 
         var response = await client.SendAsync(message);

@@ -4,6 +4,11 @@ using Relay.Core.Ipc;
 using Relay.Service;
 using Serilog;
 
+if (InstallerCommands.TryRun(args, out var installerExitCode))
+{
+    return installerExitCode;
+}
+
 var paths = RelayPaths.Default();
 paths.EnsureDirectories();
 var store = new ConfigStore(paths.ConfigFile);

@@ -13,6 +13,7 @@ using Relay.Admin.Services;
 using Relay.Core.Configuration;
 using Relay.Core.Ipc;
 using Relay.Core.Outbound;
+using Relay.Core.Platform;
 using Relay.Core.Security;
 
 namespace Relay.Admin.ViewModels;
@@ -170,7 +171,7 @@ public sealed partial class MainViewModel : ObservableObject
             return false;
         }
 
-        if (!FirewallManager.IsValidScope(config.Firewall.RemoteScope))
+        if (!FirewallRule.IsValidScope(config.Firewall.RemoteScope))
         {
             Prompt.Warning("Het firewall-bereik is ongeldig. Gebruik bijvoorbeeld 'LocalSubnet' of '10.0.0.0/8,192.168.1.0/24'.");
             return false;
@@ -202,7 +203,7 @@ public sealed partial class MainViewModel : ObservableObject
             var messages = new List<string> { $"Opgeslagen om {DateTime.Now:HH:mm:ss}." };
             try
             {
-                messages.Add(await FirewallManager.SyncAsync(config));
+                messages.Add(await FirewallRule.SyncAsync(config));
             }
             catch (Exception ex)
             {

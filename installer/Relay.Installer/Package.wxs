@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AKO SMTP Relay - Windows Installer package (WiX Toolset v5).
+
+  Public properties (msiexec /i AkoSmtpRelay-x.y.z.msi PROPERTY=value):
+    SERVICEACCOUNT  Account for the Windows service. Default: NT AUTHORITY\LocalService.
+                    For a gMSA use DOMAIN\name$ (no password). Remembered for upgrades.
+    FIREWALLSCOPE   Remote addresses for the inbound firewall rule on first installation,
+                    e.g. "LocalSubnet" (default) or "192.168.10.0/24,10.1.2.3".
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+
+  <Package Name="AKO SMTP Relay"
+           Manufacturer="AKO"
+           Version="$(var.ProductVersion)"
+           UpgradeCode="E9BD70AE-9453-4972-9BC6-E8DBAEBBA1BD"
+           Scope="perMachine"
+           Compressed="yes">
+
+    <SummaryInformation Description="AKO SMTP Relay - SMTP-relay naar Exchange Online (OAuth2)" />
+
+    <!-- Fixed UpgradeCode + MajorUpgrade: every new version replaces the old one; configuration, queue and logs
+         in %ProgramData%\AKO SMTP Relay are never removed. -->
+    <MajorUpgrade Schedule="afterInstallInitialize"
+                  DowngradeErrorMessage="Er is al een nieuwere versie van [ProductName] geïnstalleerd." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="RelayIcon" SourceFile="$(var.AssetsDir)\relay.ico" />
+    <Property Id="ARPPRODUCTICON" Value="RelayIcon" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <!-- Remember the service account across upgrades/repairs: when SERVICEACCOUNT is not given on the command line
+         (still the default), the account stored by the previous installation is used. -->
+    <Property Id="SAVEDSERVICEACCOUNT">
+      <RegistrySearch Id="SavedServiceAccount" Root="HKLM" Key="Software\AKO\AKO SMTP Relay" Name="ServiceAccount" Type="raw" />
+    </Property>
+    <Property Id="SERVICEACCOUNT" Value="NT AUTHORITY\LocalService" Secure="yes" />
+    <SetProperty Id="SERVICEACCOUNT" Value="[SAVEDSERVICEACCOUNT]" Before="CostFinalize" Sequence="both"
+                 Condition="SAVEDSERVICEACCOUNT AND SERVICEACCOUNT=&quot;NT AUTHORITY\LocalService&quot;" />
+
+    <Property Id="FIREWALLSCOPE" Value="LocalSubnet" Secure="yes" />
+
+    <Feature Id="Main" Title="AKO SMTP Relay" Level="1" AllowAbsent="no">
+      <ComponentGroupRef Id="ServiceComponents" />
+      <ComponentGroupRef Id="ServiceFiles" />
+      <ComponentGroupRef Id="AdminFiles" />
+      <ComponentRef Id="DataFolder" />
+      <ComponentRef Id="AdminShortcut" />
+      <ComponentRef Id="EventLogSource" />
+    </Feature>
+
+    <!-- Firewall rule: created from the actual configuration by the service executable, so it survives upgrades
+         and matches the ports changed later in the admin tool. -->
+    <CustomAction Id="ConfigureFirewall" FileRef="ServiceExeFile"
+                  ExeCommand="--configure-firewall --scope &quot;[FIREWALLSCOPE]&quot;"
+                  Execute="deferred" Impersonate="no" Return="ignore" />
+    <CustomAction Id="RemoveFirewall" FileRef="ServiceExeFile" ExeCommand="--remove-firewall"
+                  Execute="deferred" Impersonate="no" Return="ignore" />
+
+    <InstallExecuteSequence>
+      <Custom Action="ConfigureFirewall" Before="StartServices" Condition="NOT REMOVE" />
+      <Custom Action="RemoveFirewall" Before="StopServices" Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+    </InstallExecuteSequence>
+  </Package>
+
+  <Fragment>
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="AKO SMTP Relay">
+        <Directory Id="SERVICEFOLDER" Name="Service" />
+        <Directory Id="ADMINFOLDER" Name="Beheer" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="CommonAppDataFolder">
+      <Directory Id="DATAFOLDER" Name="AKO SMTP Relay" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ProgramMenuDir" Name="AKO SMTP Relay" />
+    </StandardDirectory>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id="ServiceComponents" Directory="SERVICEFOLDER">
+      <Component Id="ServiceExecutable">
+        <File Id="ServiceExeFile" Source="$(var.ServicePublishDir)\AkoSmtpRelay.Service.exe" KeyPath="yes" />
+        <ServiceInstall Id="RelayService"
+                        Name="AkoSmtpRelay"
+                        DisplayName="AKO SMTP Relay"
+                        Description="SMTP-relay: neemt mail aan van applicaties en printers en verstuurt deze via OAuth2 naar Exchange Online."
+                        Type="ownProcess"
+                        Start="auto"
+                        ErrorControl="normal"
+                        Account="[SERVICEACCOUNT]"
+                        Vital="yes">
+          <!-- Unrestricted service SID: gives the process the "NT SERVICE\AkoSmtpRelay" identity used in the ACLs below. -->
+          <ServiceConfig DelayedAutoStart="yes" ServiceSid="unrestricted" OnInstall="yes" OnReinstall="yes" />
+          <util:ServiceConfig FirstFailureActionType="restart" SecondFailureActionType="restart" ThirdFailureActionType="restart"
+                              RestartServiceDelayInSeconds="60" ResetPeriodInDays="1" />
+        </ServiceInstall>
+        <ServiceControl Id="RelayServiceControl" Name="AkoSmtpRelay" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
+      </Component>
+
+      <Component Id="ServiceAccountRegistry">
+        <RegistryValue Root="HKLM" Key="Software\AKO\AKO SMTP Relay" Name="ServiceAccount" Type="string" Value="[SERVICEACCOUNT]" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <ComponentGroup Id="ServiceFiles" Directory="SERVICEFOLDER">
+      <Files Include="$(var.ServicePublishDir)\**">
+        <Exclude Files="$(var.ServicePublishDir)\AkoSmtpRelay.Service.exe" />
+      </Files>
+    </ComponentGroup>
+
+    <ComponentGroup Id="AdminFiles" Directory="ADMINFOLDER">
+      <Files Include="$(var.AdminPublishDir)\**" />
+    </ComponentGroup>
+
+    <!--
+      %ProgramData%\AKO SMTP Relay: inheritance from ProgramData is blocked (P) so ordinary users cannot read
+      config.json, the queue or the logs. SYSTEM and Administrators: full control.
+      S-1-5-80-197924416-2331053666-3194936902-3614497469-823354525 = NT SERVICE\AkoSmtpRelay (per-service SID,
+      deterministic, so it can be used before the service exists): modify.
+      Permanent: the data folder is never removed on uninstall or upgrade.
+    -->
+    <Component Id="DataFolder" Directory="DATAFOLDER" Permanent="yes" Guid="5F0B4C0E-6A1D-4B7E-9E33-3C9B1E2A7D41">
+      <CreateFolder>
+        <PermissionEx Sddl="D:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1301bf;;;S-1-5-80-197924416-2331053666-3194936902-3614497469-823354525)" />
+      </CreateFolder>
+    </Component>
+
+    <Component Id="AdminShortcut" Directory="ProgramMenuDir" Guid="0D4B7E2C-3F6A-4C8B-A1E5-7B2D9C4F6A13">
+      <Shortcut Id="AdminStartMenuShortcut"
+                Name="AKO SMTP Relay Beheer"
+                Description="Configuratie en status van AKO SMTP Relay"
+                Target="[ADMINFOLDER]AkoSmtpRelay.Admin.exe"
+                WorkingDirectory="ADMINFOLDER"
+                Icon="RelayIcon" />
+      <RemoveFolder Id="RemoveProgramMenuDir" On="uninstall" />
+      <RegistryValue Root="HKLM" Key="Software\AKO\AKO SMTP Relay" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <!-- Event Log source for warnings/errors written by the service. -->
+    <Component Id="EventLogSource" Directory="SERVICEFOLDER" Guid="8A2E6C1F-9B4D-4E7A-B3C5-1D6F8E2A4B97">
+      <util:EventSource Name="AKO SMTP Relay" Log="Application"
+                        EventMessageFile="[WindowsFolder]Microsoft.NET\Framework64\v4.0.30319\EventLogMessages.dll"
+                        KeyPath="yes" />
+    </Component>
+  </Fragment>
+</Wix>
